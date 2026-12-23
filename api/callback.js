@@ -11,7 +11,8 @@ const COMPANY_KEY    = process.env.WHOP_COMPANY_KEY
 const REDIRECT_URI   = 'https://app.trendbet.ai/api/callback'
 const COMPANY_ID     = process.env.WHOP_COMPANY_ID || 'biz_lfkZhb6PwlNsUN'
 const WHOP_API_VERSION = '2026-08-21-1'
-const ACCESS_STATUSES  = ['active', 'trialing', 'past_due']
+// `completed` = a one-time purchase (no renewals), which Whop's old v2 `valid=true` counted.
+const ACCESS_STATUSES  = ['active', 'trialing', 'past_due', 'completed']
 const PRODUCT_IDS    = new Set([
   'prod_sjZuDJVjBjx67',
   'prod_M1dvuYwoKXS3p',

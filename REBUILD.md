@@ -251,7 +251,7 @@ Any handler error returns HTTP 500 with the error message. Errors are never turn
 - Members: the `whop_session` cookie, an HS256 JWT signed by `api/callback.js` with `JWT_SECRET`.
 - Login membership check (`api/callback.js`): Whop REST API v1, `GET /api/v1/memberships` with
   `account_id` (the company, `biz_lfkZhb6PwlNsUN`, override with `WHOP_COMPANY_ID`), the user's id,
-  `statuses` active, trialing and past_due, and the `Api-Version-Date` header. Access if any
+  `statuses` active, trialing, past_due and completed (one-time purchases), and the `Api-Version-Date` header. Access if any
   membership is for one of the four TrendBet products. Whop retired API v2 on 13 Nov 2026.
 - Cron and sync calls: `Authorization: Bearer <CRON_SECRET>`.
 - Local development skips the member check.
@@ -776,3 +776,5 @@ Output: `research/odds/game_lines_2025-27.txt`.
 - The live login reached the new check but said "no membership" for the owner, who has a plan.
   Added a diagnostic: on `no_membership` the login page now shows the Whop user id from the
   login and that user's memberships in any status (also logged in Vercel).
+- The owner's plan is a one-time $1 purchase, which Whop v1 marks `completed`. Added `completed`
+  to the statuses that grant access (v2's `valid=true` counted it).
