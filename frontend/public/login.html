@@ -117,6 +117,8 @@
         no_code:        'Login failed — no authorisation code received.',
         token_exchange: `Login failed — could not verify your account. ${detail}`,
         no_membership:  'No active TrendBet membership found. Please purchase a plan to continue.',
+        membership_check: 'Login failed — we could not check your membership with Whop. Please try again shortly.',
+        whop_denied:    `Login was cancelled or refused by Whop. ${detail}`,
       };
       msg.textContent = map[error] || 'Something went wrong. Please try again.';
       msg.classList.add('visible');

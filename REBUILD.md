@@ -249,6 +249,10 @@ Any handler error returns HTTP 500 with the error message. Errors are never turn
 ### 5.7 Authentication (`backend/auth.py`)
 
 - Members: the `whop_session` cookie, an HS256 JWT signed by `api/callback.js` with `JWT_SECRET`.
+- Login membership check (`api/callback.js`): Whop REST API v1, `GET /api/v1/memberships` with
+  `account_id` (the company, `biz_lfkZhb6PwlNsUN`, override with `WHOP_COMPANY_ID`), the user's id,
+  `statuses` active, trialing and past_due, and the `Api-Version-Date` header. Access if any
+  membership is for one of the four TrendBet products. Whop retired API v2 on 13 Nov 2026.
 - Cron and sync calls: `Authorization: Bearer <CRON_SECRET>`.
 - Local development skips the member check.
 - **Vercel previews** skip the member check only when `VERCEL_ENV=preview` **and**
@@ -762,3 +766,10 @@ Output: `research/odds/game_lines_2025-27.txt`.
   left). The market beats the model on margin, total and win chance; spreads and moneylines
   lose at the fixed rules, totals are mixed. The injury adjustment helps but does not close
   the gap.
+
+### 2026-12-23
+- **Fixed login.** Whop retired its API v2 on 13 Nov 2026, so the membership check in
+  `api/callback.js` got HTTP 410 and every login failed with "Something went wrong". Moved it
+  to `/api/v1/memberships` (section 5.7). Tested against Whop with the company key: a current
+  member passes, an unknown user does not. The login page now has messages for
+  `membership_check` and `whop_denied` instead of the generic one.

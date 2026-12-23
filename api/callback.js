@@ -9,6 +9,9 @@ const CLIENT_ID      = process.env.WHOP_CLIENT_ID
 const CLIENT_SECRET  = process.env.WHOP_CLIENT_SECRET
 const COMPANY_KEY    = process.env.WHOP_COMPANY_KEY
 const REDIRECT_URI   = 'https://app.trendbet.ai/api/callback'
+const COMPANY_ID     = process.env.WHOP_COMPANY_ID || 'biz_lfkZhb6PwlNsUN'
+const WHOP_API_VERSION = '2026-08-21-1'
+const ACCESS_STATUSES  = ['active', 'trialing', 'past_due']
 const PRODUCT_IDS    = new Set([
   'prod_sjZuDJVjBjx67',
   'prod_M1dvuYwoKXS3p',
@@ -35,13 +38,23 @@ async function getUserId(accessToken) {
   return res.data?.sub
 }
 
+// Whop retired API v2 on 13 Nov 2026. v1 needs the company (account) id on every
+// list call and has no `valid` filter, so we ask for the statuses that grant access.
 async function checkMembership(userId) {
-  const res = await axios.get('https://api.whop.com/api/v2/memberships', {
-    headers: { Authorization: `Bearer ${COMPANY_KEY}` },
-    params: { user_id: userId, valid: true },
+  const res = await axios.get('https://api.whop.com/api/v1/memberships', {
+    headers: {
+      Authorization:      `Bearer ${COMPANY_KEY}`,
+      'Api-Version-Date': WHOP_API_VERSION,
+    },
+    params: {
+      account_id: COMPANY_ID,
+      user_id:    userId,
+      statuses:   ACCESS_STATUSES,
+      first:      100,
+    },
   })
   const memberships = res.data?.data || []
-  return memberships.some(m => PRODUCT_IDS.has(m.product) || PRODUCT_IDS.has(m.product?.id))
+  return memberships.some(m => PRODUCT_IDS.has(m.product_id) || PRODUCT_IDS.has(m.product?.id))
 }
 
 export default async function handler(req, res) {
