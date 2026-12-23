@@ -89,9 +89,9 @@ export default async function handler(req, res) {
 
   const { access_token, refresh_token, expires_in = 3600 } = tokens
 
-  let hasAccess
+  let hasAccess, userId
   try {
-    const userId = await getUserId(access_token)
+    userId = await getUserId(access_token)
     if (!userId) throw new Error('no user id from userinfo')
     if (!COMPANY_KEY) throw new Error('WHOP_COMPANY_KEY env var is not set')
     hasAccess = await checkMembership(userId)
@@ -105,7 +105,21 @@ export default async function handler(req, res) {
   }
 
   if (!hasAccess) {
-    return res.redirect(`/login?error=no_membership`)
+    // Diagnostic: show the Whop user id and that user's memberships in any status, so a
+    // "no membership" for someone who has a plan can be traced.
+    let detail = `user ${userId}`
+    try {
+      const all = await axios.get('https://api.whop.com/api/v1/memberships', {
+        headers: { Authorization: `Bearer ${COMPANY_KEY}`, 'Api-Version-Date': WHOP_API_VERSION },
+        params:  { account_id: COMPANY_ID, user_id: userId, first: 20 },
+      })
+      const found = (all.data?.data || []).map(m => `${m.status}:${m.product_id}`)
+      detail += found.length ? ` has ${found.join(', ')}` : ' has no memberships'
+    } catch (err) {
+      detail += ` (lookup failed: ${err?.response?.status || err.message})`
+    }
+    console.error('No membership:', detail)
+    return res.redirect(`/login?error=no_membership&detail=${encodeURIComponent(detail)}`)
   }
 
   const session = {

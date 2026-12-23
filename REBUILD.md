@@ -773,3 +773,6 @@ Output: `research/odds/game_lines_2025-27.txt`.
   to `/api/v1/memberships` (section 5.7). Tested against Whop with the company key: a current
   member passes, an unknown user does not. The login page now has messages for
   `membership_check` and `whop_denied` instead of the generic one.
+- The live login reached the new check but said "no membership" for the owner, who has a plan.
+  Added a diagnostic: on `no_membership` the login page now shows the Whop user id from the
+  login and that user's memberships in any status (also logged in Vercel).
